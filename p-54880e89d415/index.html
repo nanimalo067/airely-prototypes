@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Контроль качества · независимый демо</title>
+<style>
+:root{
+ --paper:#f0f3ef;--surface:#fff;--ink:#1d302d;--sub:#60716c;--rule:#e1e9e3;
+ --accent:#36795f;--lime:#d9ebcc;--amber:#9a6429;--amberbg:#fcf1d8;--blue:#466878;--bluebg:#e6eff1;
+ --radius:22px;--shadow:0 12px 38px rgba(34,63,51,.065);
+ font-family:Arial,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.55}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #347b64;outline-offset:3px}
+svg{display:block;width:100%;height:auto}
+[hidden]{display:none!important}
+a{color:inherit}
+.frame{max-width:1280px;margin:0 auto;padding:24px 44px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 17px;border-bottom:1px solid #ccd9ce}
+.identity{display:flex;gap:10px;align-items:center;font-size:12px;font-weight:700;letter-spacing:.045em}
+.identity-mark{width:24px;height:24px;border-radius:8px;background:#d4e8cf;display:grid;place-items:center}
+.identity-mark svg{width:14px;height:14px}
+.demo{display:flex;align-items:center;gap:6px;color:#51655c;font-size:10px;line-height:1.25;font-weight:700;text-transform:uppercase;letter-spacing:.065em;text-align:right}
+.demo::before{content:"";width:6px;height:6px;background:#668668;border-radius:50%;flex:none}
+.hero{padding:37px 0 24px;display:flex;align-items:flex-end;justify-content:space-between;gap:30px}
+.kicker{margin:0 0 7px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+h1{font-size:clamp(34px,4.7vw,62px);font-weight:750;line-height:.98;letter-spacing:-.05em;margin:0;max-width:660px}
+.hero p.lead{font-size:15px;color:var(--sub);margin:14px 0 0;max-width:610px}
+.hero-flag{border:1px solid #c7d9ca;background:#edf4e9;border-radius:12px;padding:13px 15px;min-width:132px;font-size:11px;color:var(--sub);white-space:nowrap;line-height:1.2}
+.hero-flag b{display:block;color:var(--ink);font-size:30px;line-height:1;font-weight:700;letter-spacing:-.06em;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.demo-panel{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:#e5ebe2;border:1px solid #d5e0d4;border-radius:14px;padding:6px 6px 6px 15px;margin-bottom:22px}
+.demo-label{font-size:11px;font-weight:700;letter-spacing:.06em;color:#3b5f50;text-transform:uppercase}
+.scenario{display:flex;align-items:center;background:rgba(255,255,255,.55);border-radius:10px;padding:3px;gap:3px}
+.scenario button{border:0;background:transparent;color:#60716c;padding:9px 13px;border-radius:8px;line-height:1.15;font-size:12px;font-weight:700;min-height:37px}
+.scenario button[aria-pressed=true]{background:#24483e;color:#fff;box-shadow:0 3px 8px #18372a24}
+.workspace{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);gap:22px;align-items:start}
+.gallery{border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);overflow:hidden;border:1px solid #e8eee8}
+.gallery-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px 15px}
+.gallery-head h2{margin:0;font-size:16px;letter-spacing:-.025em;font-weight:750}
+.indicator{font-size:11px;color:#72837a;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.hero-image{margin:0 9px;border-radius:15px;overflow:hidden;position:relative;background:#e3e5e0}
+.hero-image svg{width:100%;aspect-ratio:16/10;height:auto}
+.image-caption{position:absolute;left:11px;bottom:11px;display:flex;align-items:center;gap:5px;font-size:10px;background:#fffffff0;color:#3d5148;border:1px solid #f8faf8;border-radius:6px;padding:5px 8px;font-weight:700;box-shadow:0 2px 6px #0001}
+.image-caption svg{width:12px;height:12px}
+.summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:19px 22px 16px}
+.summary h3{margin:0;font-size:23px;line-height:1.1;letter-spacing:-.035em;font-weight:750}
+.summary p{margin:8px 0 0;font-size:13px;color:var(--sub)}
+.badge{display:inline-flex;align-items:center;gap:6px;max-width:100%;border-radius:6px;font-size:10px;font-weight:700;line-height:1.2;padding:6px 8px;white-space:normal}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.badge[data-state=wait]{background:var(--amberbg);color:var(--amber)}
+.badge[data-state=check]{background:var(--bluebg);color:var(--blue)}
+.badge[data-state=done]{background:#e2efd9;color:#3c6949}
+.thumbs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 22px 22px}
+.thumb{appearance:none;display:grid;grid-template-columns:76px minmax(0,1fr);gap:9px;min-width:0;text-align:left;background:#f8faf7;border:1.5px solid #e4ebe3;padding:6px;border-radius:12px;align-items:center;transition:border-color .15s,background .15s}
+.thumb[aria-pressed=true]{border-color:#5a9875;background:#f0f6ee}
+.thumb svg{display:block;width:76px;height:72px;border-radius:7px;object-fit:cover}
+.thumb strong{display:block;font-size:12px;line-height:1.1;margin-bottom:6px;white-space:normal}
+.thumb .badge{font-size:9px;padding:5px 6px;gap:4px}
+.thumb .badge::before{width:5px;height:5px}
+.aside{display:grid;gap:15px;min-width:0}
+.visit{position:relative;overflow:hidden;border-radius:var(--radius);background:#253e35;color:white;padding:25px;box-shadow:var(--shadow)}
+.visit::before{content:"";position:absolute;right:-56px;bottom:-80px;border:1px solid #a8c1a529;width:300px;height:300px;border-radius:50%;box-shadow:0 0 0 28px #a8c1a510,0 0 0 56px #a8c1a50e;pointer-events:none}
+.visit>*{position:relative}
+.visit-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.visit-top span:first-child{font-size:11px;font-weight:700;letter-spacing:.09em;color:#b8d2ba;text-transform:uppercase}
+.visit .visit-icon{height:40px;width:40px;padding:9px;color:#d4e6d5;border:1px solid #6f8e73;border-radius:12px;flex:none}
+.visit h2{font-size:clamp(26px,3vw,42px);line-height:1.02;letter-spacing:-.035em;margin:22px 0 10px;max-width:330px;font-weight:700}
+.visit p{margin:0;color:#d0dfd3;font-size:13px;max-width:340px}
+.visit-time{display:flex;align-items:center;gap:9px;border-top:1px solid #577462;margin-top:24px;padding-top:15px;font-size:12px;font-weight:700;color:#e6f4df;font-variant-numeric:tabular-nums}
+.visit-time .state-dot{width:8px;height:8px;background:#efd293;border-radius:50%;flex:none;box-shadow:0 0 0 3px #efd29325}
+.visit[data-mode=after] .visit-time .state-dot{background:#b4e39b;box-shadow:0 0 0 3px #b4e39b25}
+.timeline{background:white;border:1px solid #e8eee8;border-radius:var(--radius);padding:21px 23px 17px;box-shadow:var(--shadow)}
+.timeline h2{margin:0;font-size:16px;letter-spacing:-.025em}
+.timeline p{font-size:11px;color:var(--sub);margin:4px 0 14px}
+.events{padding:0;margin:0;list-style:none}
+.events li{position:relative;display:grid;grid-template-columns:16px minmax(0,1fr);gap:9px;padding:0 0 16px;line-height:1.3}
+.events li:last-child{padding-bottom:0}
+.events li:not(:last-child)::before{content:"";position:absolute;left:5px;top:15px;bottom:1px;border-left:1px solid #d6e4d8}
+.event-node{width:11px;height:11px;border:2px solid #9db8a1;background:white;border-radius:50%;margin-top:3px}
+.event-node.latest{background:#5e8e70;border-color:#5e8e70}
+.event-title{font-size:12px;font-weight:700;display:block}
+.event-time{font-size:11px;color:var(--sub);display:block;margin-top:4px}
+.events li[data-new=true]{animation:appear .25s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.foot{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-top:1px solid #ccd9ce;margin-top:27px;padding-top:14px;color:#61756b;font-size:11px;line-height:1.5}
+.foot span:first-child{font-weight:700;color:#3f5d4c}
+.foot span:last-child{text-align:right;max-width:570px}
+.iconlib{position:absolute;width:0;height:0;overflow:hidden}
+@media(min-width:1000px){.hero-image svg{aspect-ratio:16/10}}
+@media(max-width:970px){.frame{padding:21px 25px 35px}.workspace{gap:15px}.hero{padding-top:30px}.thumb{grid-template-columns:64px minmax(0,1fr)}.thumb svg{width:64px;height:64px}.thumb .badge{padding:4px 5px}}
+@media(max-width:760px){.frame{padding:18px 16px 28px}.hero{display:block;padding:28px 2px 22px}.hero-flag{display:none}.hero p.lead{font-size:13px;margin-top:12px}.workspace{grid-template-columns:minmax(0,1fr)}.gallery-head{padding:17px 17px 13px}.summary{padding:16px 17px 15px}.thumbs{padding:0 16px 17px}.thumb{grid-template-columns:76px minmax(0,1fr)}.thumb svg{width:76px;height:70px}.visit{padding:22px}.visit h2{font-size:33px}.foot{margin-top:22px;flex-direction:column;gap:5px}.foot span:last-child{text-align:left}}
+@media(max-width:440px){.identity{font-size:10px;gap:6px}.demo{font-size:9px}.identity-mark{width:22px;height:22px}.frame{padding:14px 12px 25px}.hero{padding:27px 2px 21px}.hero p.lead{line-height:1.45}h1{font-size:40px}.demo-panel{display:block;padding:9px 7px 7px;margin-bottom:15px}.demo-label{display:block;padding-left:4px;margin-bottom:6px;font-size:10px}.scenario{width:100%}.scenario button{flex:1;padding:8px 5px;line-height:1.15;font-size:11px}.gallery{border-radius:18px}.gallery-head{padding:14px 13px 11px}.gallery-head h2{font-size:15px}.hero-image{margin:0 6px;border-radius:12px}.summary{padding:15px 13px 13px;grid-template-columns:1fr;gap:8px}.summary h3{font-size:22px}.summary>.badge{justify-self:start}.summary p{font-size:12px;margin-top:6px}.thumbs{padding:0 13px 15px;gap:8px}.thumb{grid-template-columns:1fr;gap:7px;padding:5px}.thumb svg{width:100%;height:auto;aspect-ratio:2/1}.thumb strong{margin:0 0 5px 3px}.thumb .badge{margin-left:2px}.visit h2{margin-top:19px;font-size:31px}.timeline{padding:19px}.foot{font-size:10px}.image-caption{font-size:9px;left:8px;bottom:8px}.image-caption svg{width:11px;height:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<!-- Собственные иллюстрации. Они лишь показывают условные зоны проверки, не изображают реальные квартиры. -->
+<svg class="iconlib" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="k-wall" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f8f5ed"/><stop offset="1" stop-color="#deddd1"/></linearGradient>
+ <linearGradient id="k-counter" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#ded7c4"/><stop offset=".46" stop-color="#c5bca4"/><stop offset="1" stop-color="#9c957e"/></linearGradient>
+ <linearGradient id="k-sink" x1="0" y1=".1" x2=".95" y2=".9"><stop stop-color="#66736c"/><stop offset=".36" stop-color="#a8b2a7"/><stop offset=".63" stop-color="#829187"/><stop offset="1" stop-color="#4f5c55"/></linearGradient>
+ <linearGradient id="k-faucet" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#737b77"/><stop offset=".23" stop-color="#d5ddda"/><stop offset=".49" stop-color="#eff1ed"/><stop offset=".68" stop-color="#969e99"/><stop offset="1" stop-color="#616b65"/></linearGradient>
+ <linearGradient id="k-cabinet" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#78816a"/><stop offset="1" stop-color="#232f29"/></linearGradient>
+ <linearGradient id="b-wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7e8df"/><stop offset="1" stop-color="#b9c9c4"/></linearGradient>
+ <linearGradient id="b-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9f1e980" stop-opacity=".72"/><stop offset=".46" stop-color="#d6e6e3" stop-opacity=".34"/><stop offset="1" stop-color="#8caca9" stop-opacity=".45"/></linearGradient>
+ <linearGradient id="b-floor" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#b6c8c0"/><stop offset="1" stop-color="#869c92"/></linearGradient>
+ <linearGradient id="b-metal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#7a8a82"/><stop offset=".35" stop-color="#dceae3"/><stop offset=".64" stop-color="#a5bcb1"/><stop offset="1" stop-color="#596f64"/></linearGradient>
+ <pattern id="tiles-k" width="93" height="51" patternUnits="userSpaceOnUse"><rect width="91.5" height="49.5" rx="1" fill="#ece8de" fill-opacity=".29"/><path d="M92 0V51M0 50H93" fill="none" stroke="#c9c6ba" stroke-width="1.2"/></pattern>
+ <pattern id="tiles-b" width="90" height="90" patternUnits="userSpaceOnUse"><rect width="88.5" height="88.5" fill="#e1e6e0" fill-opacity=".14"/><path d="M89 0V90M0 89H90" fill="none" stroke="#809d92" stroke-opacity=".5" stroke-width="1.2"/></pattern>
+ <pattern id="counter-grain" width="120" height="80" patternUnits="userSpaceOnUse"><path d="M-20 8C5 15 13 0 46 15S86 22 120 18 M-8 49C28 42 38 55 71 50S103 50 125 43 M-10 73C22 65 64 72 92 59" stroke="#f8f3df" stroke-opacity=".2" stroke-width="1" fill="none"/><circle cx="23" cy="33" r=".65" fill="#635c49" opacity=".3"/><circle cx="89" cy="27" r=".9" fill="#635c49" opacity=".3"/></pattern>
+ <filter id="soft-shadow" x="-.3" y="-.4" width="1.6" height="1.8"><feGaussianBlur stdDeviation="9"/></filter>
+ <symbol id="kitchen-art" viewBox="0 0 960 600">
+  <title>Стилизованная иллюстрация раковины и смесителя</title>
+  <rect width="960" height="600" fill="url(#k-wall)"/>
+  <rect y="0" width="960" height="350" fill="url(#tiles-k)"/>
+  <path d="M0 0H323L204 350H0Z" fill="#fffdf3" opacity=".32"/>
+  <path d="M0 301L960 302L960 354L0 354Z" fill="#a5aa97" opacity=".18"/>
+  <path d="M0 347H960V570H0Z" fill="url(#k-counter)"/>
+  <rect y="347" width="960" height="223" fill="url(#counter-grain)"/>
+  <path d="M0 560H960V600H0Z" fill="url(#k-cabinet)"/>
+  <path d="M0 555H960V567H0Z" fill="#908c79"/>
+  <path d="M137 405Q336 365 661 392L777 538Q779 555 749 561H198Q175 559 166 546Z" fill="#625f4e" opacity=".34" filter="url(#soft-shadow)"/>
+  <path d="M151 406Q153 395 174 392L690 386Q725 386 733 400L799 536Q804 555 772 556L175 560Q147 559 149 540Z" fill="#d2d7cd" stroke="#8a9386" stroke-width="2"/>
+  <path d="M167 411Q169 404 193 403L684 397Q706 397 718 411L773 531Q780 544 758 546L186 550Q164 551 165 537Z" fill="url(#k-sink)" stroke="#596b60" stroke-width="2"/>
+  <path d="M193 430L691 424L733 520Q739 532 725 534H209Q193 535 193 523Z" fill="#869488" opacity=".8"/>
+  <path d="M215 434L220 501Q225 520 254 520H707L680 431Z" fill="#adb9ab" opacity=".12"/>
+  <ellipse cx="474" cy="493" rx="32" ry="17" fill="#4d5a50"/><ellipse cx="474" cy="492" rx="24" ry="11" fill="#a3afa0"/><path d="M459 492H489M474 486V499M464 487L483 497M484 487L464 497" stroke="#425049" stroke-width="2"/>
+  <path d="M473 384Q524 379 572 389" stroke="#666d61" stroke-width="15" opacity=".3" stroke-linecap="round" filter="url(#soft-shadow)"/>
+  <ellipse cx="493" cy="384" rx="29" ry="11" fill="#6e766d"/><ellipse cx="493" cy="381" rx="24" ry="8" fill="#d4d8d0"/>
+  <path d="M492 379V213Q492 139 550 139Q610 139 610 202L610 242" stroke="url(#k-faucet)" stroke-width="33" fill="none" stroke-linecap="round"/>
+  <path d="M484 378V209Q484 151 548 148Q599 151 603 201" stroke="#fff9ee" stroke-opacity=".47" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M610 226V246" stroke="#69766b" stroke-width="25" stroke-linecap="round"/><ellipse cx="610" cy="247" rx="12.5" ry="5.5" fill="#58695f"/><ellipse cx="609" cy="248" rx="9" ry="3" fill="#9ea99e"/>
+  <path d="M511 320L543 299" stroke="#58695d" stroke-width="12" stroke-linecap="round"/><path d="M538 300L568 281" stroke="url(#k-faucet)" stroke-width="11" stroke-linecap="round"/>
+  <g transform="translate(740 221)"><ellipse cx="54" cy="140" rx="55" ry="9" fill="#616e57" opacity=".2" filter="url(#soft-shadow)"/><rect x="19" y="50" width="68" height="87" rx="13" fill="#8d9f86"/><rect x="19" y="58" width="68" height="70" rx="8" fill="#a8b79c"/><rect x="40" y="37" width="28" height="18" rx="3" fill="#5b6558"/><path d="M53 39V19H73Q79 19 79 25" stroke="#5b6558" stroke-width="8" stroke-linecap="round" fill="none"/><rect x="28" y="79" width="49" height="28" rx="3" fill="#e1e6cb"/><path d="M36 91H68M41 97H63" stroke="#82927b" stroke-width="1.6"/></g>
+  <g opacity=".63" fill="none" stroke="#f4f4e7" stroke-width="1.6"><path d="M522 372q11 -8 19 2q-9 5 -19 -2"/><ellipse cx="550" cy="379" rx="7" ry="3"/><ellipse cx="456" cy="384" rx="8" ry="3"/><ellipse cx="540" cy="390" rx="5" ry="2"/><path d="M609 260q3 8-2 12q-5-7 2-12"/></g>
+  <path d="M0 351H960" stroke="#969b87" stroke-width="2"/>
+  <path d="M455 349H548" stroke="#fff9e8" stroke-opacity=".55" stroke-width="2"/>
+  <g transform="translate(72 277)"><rect width="147" height="67" rx="10" fill="#cec9b6"/><path d="M6 4H141V61H6Z" fill="#ddd7c3"/><path d="M11 8H135M11 17H135M11 26H135M11 35H135M11 44H135M11 53H135" stroke="#bdbba9" stroke-width="2"/></g>
+  <circle cx="523" cy="364" r="52" fill="none" stroke="#f9faf3" stroke-opacity=".9" stroke-width="2" stroke-dasharray="6 5"/><path d="M571 344L635 305" stroke="#f7faf1" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="635" cy="305" r="5" fill="#507457" stroke="#fcfff4" stroke-width="2"/>
+ </symbol>
+ <symbol id="bath-art" viewBox="0 0 960 600">
+  <title>Стилизованная иллюстрация стекла душевой</title>
+  <rect width="960" height="600" fill="url(#b-wall)"/>
+  <rect width="960" height="470" fill="url(#tiles-b)"/>
+  <path d="M0 474L960 428V600H0Z" fill="url(#b-floor)"/>
+  <path d="M0 480L960 435M0 515L960 461M0 565L960 496" stroke="#647f73" stroke-opacity=".43" stroke-width="2"/>
+  <path d="M229 470L125 600M425 456L420 600M642 446L713 600" stroke="#647f73" stroke-opacity=".43" stroke-width="2"/>
+  <path d="M0 0H252L252 461H0Z" fill="#becbc2"/><path d="M19 0H222V461H19Z" fill="url(#tiles-b)"/>
+  <path d="M237 0V467" stroke="#fbfcf5" stroke-width="5" opacity=".5"/>
+  <path d="M432 83C432 83 433 92 433 113V144" stroke="url(#b-metal)" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M433 89H525Q570 89 570 134" stroke="url(#b-metal)" stroke-width="12" fill="none" stroke-linecap="round"/><ellipse cx="570" cy="138" rx="52" ry="14" fill="#a4b9b0" stroke="#6b8478" stroke-width="2"/><ellipse cx="570" cy="139" rx="44" ry="8" fill="#d1dfd4"/><path d="M540 138H599M548 142H593" stroke="#879a8e" stroke-width="2"/>
+  <path d="M433 151V357" stroke="url(#b-metal)" stroke-width="8"/><circle cx="433" cy="359" r="15" fill="#a6bcb2" stroke="#738e80" stroke-width="2"/><path d="M433 361L456 370" stroke="#718a7e" stroke-width="7" stroke-linecap="round"/>
+  <path d="M433 373Q440 456 502 449Q531 443 513 409" fill="none" stroke="#8ca396" stroke-width="8"/>
+  <rect x="707" y="200" width="110" height="167" rx="7" fill="#6f8b7b" opacity=".35"/><rect x="714" y="208" width="97" height="152" rx="5" fill="#d9e3d8"/><path d="M719 278H805M719 281H805" stroke="#9caf9f" stroke-width="4"/><rect x="733" y="241" width="24" height="34" rx="4" fill="#9cb39b"/><rect x="738" y="231" width="14" height="11" rx="2" fill="#617a64"/><rect x="776" y="232" width="22" height="43" rx="3" fill="#c1bba6"/><rect x="779" y="224" width="16" height="10" rx="2" fill="#a39a83"/>
+  <path d="M285 12L875 33V447L285 486Z" fill="#6a9c9380" stroke="#738b80" stroke-width="2"/>
+  <path d="M302 17L861 38V434L302 470Z" fill="url(#b-glass)" stroke="#e8f4eb" stroke-width="2" opacity=".72"/>
+  <path d="M291 13V482M870 35V447M289 12L873 34M289 482L873 447" stroke="#aabdb2" stroke-width="12"/><path d="M294 14V479M871 35V446" stroke="#eef5ed" stroke-opacity=".8" stroke-width="2.5"/><path d="M676 29V460" stroke="#d1e6d9" stroke-width="4" opacity=".68"/>
+  <g opacity=".48"><path d="M330 45L429 49L336 462L311 464Z" fill="#fff" opacity=".23"/><path d="M703 38L756 39L638 461L602 464Z" fill="#fff" opacity=".2"/><path d="M798 41L833 42L736 455L718 456Z" fill="#fff" opacity=".15"/></g>
+  <path d="M722 259V362" stroke="#6c8578" stroke-width="14" stroke-linecap="round"/><path d="M722 259L705 251M722 362L704 365" stroke="#728b7d" stroke-width="12" stroke-linecap="round"/><path d="M724 258V360" stroke="url(#b-metal)" stroke-width="9" stroke-linecap="round"/>
+  <g fill="none" stroke="#f3f6eb" stroke-opacity=".65"><path d="M535 273q7 13 0 26q-7-13 0-26M569 306q18 8 15 23q-10 2-15-23M555 333q12 11 8 24q-12-9 -8-24" stroke-width="2.1"/><ellipse cx="595" cy="307" rx="8" ry="3" stroke-width="1.8"/><circle cx="572" cy="270" r="6" stroke-width="1.4"/><path d="M552 371v33M582 350v32" stroke-width="1.6"/></g>
+  <circle cx="568" cy="319" r="55" stroke="#f8fcf0" stroke-width="2" stroke-dasharray="6 5" fill="none" opacity=".92"/><path d="M611 282L655 243" stroke="#f6fff4" stroke-width="1.5" stroke-dasharray="5 5"/><circle cx="655" cy="243" r="5" fill="#507457" stroke="#fcfff5" stroke-width="2"/>
+  <rect y="588" width="960" height="12" fill="#668578" opacity=".26"/>
+ </symbol>
+</defs>
+</svg>
+<main class="frame">
+ <header class="top">
+  <div class="identity"><span class="identity-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5l4.7 4.7 10.3-10.4" stroke="#38644d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>КОНТРОЛЬ КАЧЕСТВА</div>
+  <div class="demo">Независимый демо-концепт</div>
+ </header>
+ <section class="hero">
+  <div><p class="kicker">Пример · проверка после уборки</p><h1>Замечания<br>видны сразу.</h1><p class="lead">Один экран, чтобы посмотреть условные фотографии, проверить статус и не потерять договорённость о повторном выезде.</p></div>
+  <div class="hero-flag"><b>02</b>замечания в примере</div>
+ </section>
+ <div class="demo-panel" aria-label="Демонстрационные сценарии">
+  <span class="demo-label">Показать сценарий</span>
+  <div class="scenario" role="group" aria-label="Сценарий повторного выезда">
+   <button id="before" type="button" aria-pressed="true">До согласования</button>
+   <button id="after" type="button" aria-pressed="false">После согласования</button>
+  </div>
+ </div>
+ <div class="workspace">
+  <section class="gallery" aria-labelledby="gallery-title">
+   <div class="gallery-head"><h2 id="gallery-title">Галерея замечаний</h2><span class="indicator" id="counter">01 / 02</span></div>
+   <figure class="hero-image">
+    <svg id="large-art" viewBox="0 0 960 600" role="img" aria-label="Условная иллюстрация смесителя и стыка столешницы"><use id="large-use" href="#kitchen-art" width="960" height="600"/></svg>
+    <figcaption class="image-caption"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/><path d="M5 17l5-4 3 2 4.5-5 2 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Условная иллюстрация</figcaption>
+   </figure>
+   <div class="summary" aria-live="polite">
+    <div><h3 id="room-title">Кухня · зона мойки</h3><p id="room-note">Следы воды на смесителе и стыке столешницы. Нужно локально протереть и проверить поверхность.</p></div>
+    <span id="room-status" class="badge" data-state="wait">Ожидает согласования</span>
+   </div>
+   <div class="thumbs" role="group" aria-label="Выберите замечание">
+    <button id="thumb-kitchen" type="button" class="thumb" aria-pressed="true">
+     <svg viewBox="315 155 450 330" aria-hidden="true" focusable="false"><use href="#kitchen-art" width="960" height="600"/></svg>
+     <span><strong>01 · Кухня</strong><span id="status-kitchen" class="badge" data-state="wait">Ожидает выезда</span></span>
+    </button>
+    <button id="thumb-bath" type="button" class="thumb" aria-pressed="false">
+     <svg viewBox="320 110 450 330" aria-hidden="true" focusable="false"><use href="#bath-art" width="960" height="600"/></svg>
+     <span><strong>02 · Санузел</strong><span id="status-bath" class="badge" data-state="check">На проверке</span></span>
+    </button>
+   </div>
+  </section>
+  <aside class="aside">
+   <section class="visit" id="visit" data-mode="before" aria-live="polite">
+    <div class="visit-top"><span>Повторный выезд</span><svg class="visit-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 3.5v4M16.5 3.5v4M4 10h16M8 14h3M8 17h3M14 14h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+    <h2 id="visit-title">Ожидает<br>согласования</h2>
+    <p id="visit-note">Координатор согласует удобное окно для повторной обработки зоны мойки. Пока дата не подтверждена.</p>
+    <div class="visit-time"><span aria-hidden="true" class="state-dot"></span><span id="visit-time">Окно пока не назначено</span></div>
+   </section>
+   <section class="timeline" aria-labelledby="timeline-title">
+    <h2 id="timeline-title">История изменений</h2><p>Демонстрационные события · без личных данных</p>
+    <ol class="events" id="events" aria-live="polite">
+     <li id="event-after" data-new="true" hidden><span class="event-node latest" aria-hidden="true"></span><div><span class="event-title">Окно повторного выезда согласовано</span><span class="event-time">11 января · 15:20 · Координатор</span></div></li>
+     <li><span class="event-node latest" id="node-pending" aria-hidden="true"></span><div><span class="event-title">Зона мойки передана на согласование</span><span class="event-time">11 января · 13:15 · Контроль качества</span></div></li>
+     <li><span class="event-node" aria-hidden="true"></span><div><span class="event-title">Добавлены два замечания</span><span class="event-time">11 января · 12:40 · Проверка результата</span></div></li>
+    </ol>
+   </section>
+  </aside>
+ </div>
+ <footer class="foot"><span>Независимый концепт · для обсуждения интерфейса</span><span>Все данные, даты и иллюстрации вымышлены. Не связаны с какой-либо компанией, клиентом или объектом. Нет отправки заявок, интеграций и записи на выезд.</span></footer>
+</main>
+<script>
+(function(){
+"use strict";
+var byId=function(id){return document.getElementById(id);};
+var selected="kitchen",mode="before";
+var rooms={
+ kitchen:{title:"Кухня · зона мойки",note:"Следы воды на смесителе и стыке столешницы. Нужно локально протереть и проверить поверхность.",art:"#kitchen-art",label:"Условная иллюстрация смесителя и стыка столешницы",counter:"01 / 02"},
+ bath:{title:"Санузел · душевая",note:"Разводы на стекле душевой. Замечание ещё проверяется, повторная обработка пока не согласована.",art:"#bath-art",label:"Условная иллюстрация стекла душевой кабины",counter:"02 / 02"}
+};
+function badge(el,state,caption){el.dataset.state=state;el.textContent=caption;}
+function render(){
+ var after=mode==="after",room=rooms[selected],bath=selected==="bath";
+ byId("before").setAttribute("aria-pressed",String(!after));
+ byId("after").setAttribute("aria-pressed",String(after));
+ byId("thumb-kitchen").setAttribute("aria-pressed",String(!bath));
+ byId("thumb-bath").setAttribute("aria-pressed",String(bath));
+ byId("room-title").textContent=room.title;
+ byId("room-note").textContent=room.note;
+ byId("counter").textContent=room.counter;
+ byId("large-use").setAttribute("href",room.art);
+ byId("large-art").setAttribute("aria-label",room.label);
+ badge(byId("status-kitchen"),after?"done":"wait",after?"Выезд согласован":"Ожидает выезда");
+ badge(byId("status-bath"),"check","На проверке");
+ badge(byId("room-status"),bath?"check":(after?"done":"wait"),bath?"На проверке":(after?"Выезд согласован":"Ожидает согласования"));
+ byId("visit").dataset.mode=mode;
+ byId("visit-title").textContent=after?"Окно согласовано":"Ожидает согласования";
+ byId("visit-note").textContent=after?"Координатор подтвердил окно для повторной обработки кухни. Замечание ещё не закрыто: результат проверят после выезда.":"Координатор согласует удобное окно для повторной обработки зоны мойки. Пока дата не подтверждена.";
+ byId("visit-time").textContent=after?"12 января · 11:00–13:00":"Окно пока не назначено";
+ byId("event-after").hidden=!after;
+ byId("node-pending").classList.toggle("latest",!after);
+}
+byId("before").addEventListener("click",function(){mode="before";render();});
+byId("after").addEventListener("click",function(){mode="after";render();});
+byId("thumb-kitchen").addEventListener("click",function(){selected="kitchen";render();});
+byId("thumb-bath").addEventListener("click",function(){selected="bath";render();});
+render();
+}());
+</script>
+</body>
+</html>
