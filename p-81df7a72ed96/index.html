@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Ход ремонта · независимый прототип</title>
+<style>
+:root{
+ --bg:#e9e5db;--surface:#f6f3eb;--ink:#302f2b;--muted:#77756f;
+ --line:#d3d0c6;--deep:#34332f;--accent:#a75c3c;--accent-bg:#ede0d2;
+ --green:#517153;--green-bg:#e1e9da;
+ font-family:Arial,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);background-image:repeating-linear-gradient(90deg,transparent 0,transparent 93px,#b6ad9710 94px,#b6ad9710 95px);font-size:15px;line-height:1.55}
+button{color:inherit;font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #aa593b;outline-offset:3px}
+svg{display:block;width:100%;height:auto}
+[hidden]{display:none!important}
+.frame{max-width:1260px;padding:24px 40px 42px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0 16px;border-bottom:1px solid #bbb8ae}
+.top-label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1.15}
+.top-label .mark{width:24px;height:24px;display:grid;place-items:center;background:var(--deep);color:#e8e2d3}
+.mark svg{width:15px;height:15px}
+.top-demo{font-size:10px;font-weight:700;color:#6b6b61;text-align:right;line-height:1.35;letter-spacing:.06em;text-transform:uppercase}
+.top-demo span{display:block;text-transform:none;font-weight:400;letter-spacing:0;font-size:11px}
+.hero{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.84fr);gap:30px;align-items:stretch;padding:35px 0 24px}
+.hero-main{min-width:0;padding:13px 0 9px}
+.overline{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:.14em;color:#876952;margin:0 0 11px}
+h1{font-size:clamp(48px,6.1vw,90px);font-weight:750;line-height:.92;letter-spacing:-.07em;margin:0;max-width:680px}
+.hero-main p.description{margin:18px 0 0;max-width:510px;color:#686b62;font-size:14px;line-height:1.55}
+.current{background:var(--deep);color:#f3ede1;padding:24px 27px 25px;position:relative;overflow:hidden;isolation:isolate}
+.current::before{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#4c4940,#34332f 55%,#2d2c28);z-index:-2}
+.current::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 18px,#d2c6ac0a 19px,#d2c6ac0a 20px);z-index:-1;pointer-events:none}
+.current-header{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:10px;letter-spacing:.105em;text-transform:uppercase;font-weight:750;color:#cabea9}
+.stage-num{display:block;font-variant-numeric:tabular-nums;background:#d7c6a9;color:#33332e;padding:5px 8px;line-height:1;font-size:10px;white-space:nowrap;letter-spacing:.06em}
+.current h2{margin:19px 0 13px;font-size:clamp(29px,3.8vw,48px);font-weight:750;line-height:1;letter-spacing:-.04em}
+.current-tag{display:inline-flex;align-items:center;gap:7px;font-size:12px;line-height:1.3;font-weight:700;color:#efe2ca}
+.current-tag::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:#dfad75;box-shadow:0 0 0 3px #dca76e23}
+.current[data-mode=after] .current-tag::before{background:#bbd1a0;box-shadow:0 0 0 3px #b8d2a125}
+.last-status{border-top:1px solid #d5c9b23f;margin-top:24px;padding-top:13px}
+.last-status small{display:block;font-size:10px;color:#cabda7;text-transform:uppercase;letter-spacing:.08em}
+.last-status strong{display:block;margin:6px 0 3px;font-size:12px;line-height:1.4;font-weight:700;color:#f5efe5}
+.last-time{display:block;font-size:11px;color:#c9c1b0;font-variant-numeric:tabular-nums}
+.roadmap{border:1px solid var(--line);background:var(--surface);padding:21px 24px 19px;min-width:0}
+.roadmap-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.roadmap-head h2{margin:0;font-size:19px;font-weight:750;letter-spacing:-.025em}
+.roadmap-head small{color:#75796e;font-size:11px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:0;padding:0;list-style:none}
+.step{position:relative;display:grid;grid-template-rows:28px auto;gap:9px;min-width:0;align-items:start}
+.step:not(:last-child)::after{content:"";position:absolute;top:14px;left:30px;right:-11px;height:1.5px;background:#d1cec0}
+.step.done::after{background:#9eaa8b}
+.step.current-step::after{background:linear-gradient(90deg,#c2947b 0%,#d1cec0 70%)}
+.point{display:grid;place-items:center;width:28px;height:28px;border:1px solid #c8c6b9;border-radius:50%;background:#f8f6ee;color:#7a7a71;font-size:10px;line-height:1;font-weight:750;font-variant-numeric:tabular-nums;position:relative;z-index:1}
+.step.done .point{background:#aebc9e;border-color:#aebc9e;color:#303d30}
+.step.current-step .point{background:var(--accent);border:1px solid var(--accent);color:white;box-shadow:0 0 0 4px #a95d3822}
+.step-label{display:block;font-size:14px;font-weight:750;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}
+.step-state{display:block;margin-top:5px;color:#77786e;font-size:11px;line-height:1.3}
+.step.done .step-state{color:var(--green)}
+.step.current-step .step-state{color:#985b3e;font-weight:700}
+.step.current-step[data-state=confirmed] .step-state{color:#4b6a4e}
+.demo-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:19px;padding-top:13px}
+.demo-switch .label{font-size:11px;color:#5d5d53;font-weight:700;text-transform:uppercase;letter-spacing:.085em}
+.controls{display:flex;align-items:center;gap:3px;background:#e9e4d7;padding:3px;min-width:0}
+.controls button{border:0;background:transparent;color:#57584f;padding:9px 13px;line-height:1.2;font-size:12px;font-weight:700;min-height:37px}
+.controls button[aria-pressed=true]{background:var(--deep);color:#fff7eb}
+.workspace{display:grid;grid-template-columns:minmax(0,1.44fr) minmax(0,.86fr);gap:20px;margin-top:20px;align-items:start}
+.reports,.documents,.finance,.events{min-width:0;background:var(--surface);border:1px solid var(--line)}
+.left,.right{min-width:0;display:grid;gap:15px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 15px;border-bottom:1px solid var(--line)}
+.section-head h2{font-size:18px;font-weight:750;line-height:1.1;letter-spacing:-.035em;margin:0}
+.section-head small{color:#7a7c72;font-size:10px;letter-spacing:.07em;text-transform:uppercase;text-align:right}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:16px}
+.report-grid[data-mode=after]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.report{min-width:0;border-bottom:1px solid #dfdacd;padding:0 0 10px}
+.report-visual{margin:0;background:#d3cbbb;position:relative;overflow:hidden;aspect-ratio:4/3}
+.report-visual>svg{width:100%;height:100%;display:block}
+.report-visual figcaption{font-size:9px;background:#262823d9;color:#f8f2e4;position:absolute;bottom:7px;left:7px;padding:4px 5px;line-height:1.15;font-weight:700}
+.report-date{margin:12px 0 4px;font-size:10px;font-weight:700;color:#876952;letter-spacing:.06em;text-transform:uppercase}
+.report h3{font-size:14px;font-weight:750;letter-spacing:-.02em;line-height:1.2;margin:0}
+.report p{font-size:11px;color:#74756c;line-height:1.35;margin:5px 0 0}
+.report[data-new=true]{animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.report-note{margin:0;padding:0 17px 15px;font-size:11px;line-height:1.4;color:#73766b}
+.docs-list{list-style:none;margin:0;padding:0 17px}
+.docs-list li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:11px 1px}
+.docs-list li:last-child{border-bottom:0}
+.doc-icon{width:29px;height:32px;background:#ebe6d9;border:1px solid #d5ccba;display:grid;place-items:center;color:#8e765a}
+.doc-icon svg{width:18px;height:19px}
+.doc-name{font-size:12px;line-height:1.3;font-weight:700}
+.doc-state{font-size:10px;color:#7c7d72;line-height:1.3;text-align:right;max-width:85px}
+.finance{padding:16px 19px 18px;background:#e1ddd2;border:1px solid #cac5b9}
+.finance-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.finance-top h2{font-size:15px;font-weight:750;letter-spacing:-.02em;margin:0}
+.finance-tag{font-size:10px;display:flex;align-items:center;gap:5px;font-weight:700;color:#796044}
+.finance-tag::before{content:"";width:7px;height:7px;background:#a98d63;border-radius:50%}
+.finance p{font-size:11px;line-height:1.45;color:#65675f;margin:6px 0 0}
+.events-list{list-style:none;margin:0;padding:14px 20px 17px}
+.events-list li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:11px;position:relative;padding:0 0 15px;line-height:1.3}
+.events-list li:last-child{padding-bottom:0}
+.events-list li:not(:last-child)::after{content:"";position:absolute;left:5px;top:15px;bottom:0;border-left:1px solid #c9c7bc}
+.dot{width:11px;height:11px;border:1px solid #9fa08f;background:var(--surface);border-radius:50%;margin-top:2px;z-index:1}
+.dot.latest{background:var(--accent);border-color:var(--accent)}
+.ev-title{font-size:12px;font-weight:700;display:block}
+.ev-meta{display:block;font-size:10px;color:#777a71;margin-top:5px}
+.events-list li[data-new=true]{animation:fade .25s ease-out}
+.footer{display:flex;align-items:start;justify-content:space-between;gap:18px;color:#66695d;border-top:1px solid #bbb8ae;margin-top:24px;padding-top:14px;font-size:11px;line-height:1.5}
+.footer span:first-child{font-weight:700;color:#53574d}
+.footer span:last-child{text-align:right;max-width:610px}
+.svg-library{position:absolute;width:0;height:0;overflow:hidden}
+@media(min-width:1040px){.hero{align-items:center}.hero-main{padding:20px 0}.current{min-height:242px}}
+@media(max-width:980px){.frame{padding:22px 24px 35px}.hero{gap:20px}.current{padding:21px 20px}.roadmap{padding:19px 19px 15px}.workspace{gap:15px}.report-grid{gap:10px;padding:13px}.report-grid[data-mode=after]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.frame{padding:17px 15px 28px}.hero{grid-template-columns:1fr;gap:17px;padding:22px 0 16px}.hero-main{padding:6px 0 1px}h1{font-size:65px}.hero-main p.description{margin-top:13px;font-size:13px}.current{padding:22px}.current h2{font-size:35px;margin-top:15px}.last-status{margin-top:18px}.workspace{grid-template-columns:minmax(0,1fr);gap:13px;margin-top:13px}.left,.right{gap:13px}.report-grid[data-mode=after]{grid-template-columns:repeat(3,minmax(0,1fr))}.footer{flex-direction:column;gap:6px}.footer span:last-child{text-align:left}}
+@media(max-width:480px){.frame{padding:12px 11px 24px}.topbar{padding:4px 0 12px}.top-label{font-size:10px;gap:6px;max-width:155px}.top-label .mark{width:22px;height:22px;flex:none}.top-demo{font-size:9px;max-width:150px}.top-demo span{font-size:9px}.hero{padding:20px 0 14px;gap:14px}h1{font-size:55px;line-height:.94}.overline{font-size:10px;margin-bottom:9px}.hero-main p.description{font-size:12px;line-height:1.45;margin-top:13px}.current{padding:19px 17px 18px}.current h2{font-size:34px}.current-header{font-size:10px}.current-tag{font-size:11px}.roadmap{padding:16px 15px 13px}.roadmap-head{margin-bottom:17px}.roadmap-head h2{font-size:18px}.roadmap-head small{font-size:10px}.steps{display:block}.step{grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto;gap:12px;min-height:56px;padding-bottom:15px}.step:last-child{min-height:36px;padding-bottom:0}.step:not(:last-child)::after{left:13px;top:28px;bottom:0;right:auto;height:auto;width:1.5px}.step.current-step::after{background:linear-gradient(#c2947b,#d1cec0 75%)}.step-label{font-size:13px}.step-state{font-size:11px;margin-top:4px}.demo-switch{display:block;margin-top:16px;padding-top:11px}.demo-switch .label{display:block;font-size:10px;padding-bottom:7px}.controls{width:100%;display:flex}.controls button{flex:1;min-width:0;font-size:11px;padding:9px 5px;min-height:36px}.section-head{padding:15px 14px 12px}.section-head h2{font-size:17px}.section-head small{font-size:9px}.report-grid,.report-grid[data-mode=after]{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:11px}.report-visual{aspect-ratio:4/3}.report-visual figcaption{font-size:8px;left:5px;bottom:5px;padding:3px 4px}.report-date{font-size:9px;margin-top:10px}.report h3{font-size:12px}.report p{font-size:10px}.report-note{font-size:10px;padding:0 12px 13px}.docs-list{padding:0 13px}.docs-list li{padding:10px 0;grid-template-columns:28px minmax(0,1fr) auto}.events-list{padding:13px 15px 15px}.finance{padding:15px}.finance-top h2{font-size:14px}.footer{font-size:10px;margin-top:17px;padding-top:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- Собственные иллюстрации условного объекта, не реальные фотографии. -->
+<svg class="svg-library" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="warmwall" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f0ebdd"/><stop offset="1" stop-color="#bfb39d"/></linearGradient>
+ <linearGradient id="sidewall" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#a79c86"/><stop offset="1" stop-color="#d8cbb1"/></linearGradient>
+ <linearGradient id="rawfloor" x1="0" x2="0.6" y1="0" y2="1"><stop stop-color="#bbb39f"/><stop offset="1" stop-color="#817968"/></linearGradient>
+ <linearGradient id="board" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#d1bc8e"/><stop offset="1" stop-color="#a28d67"/></linearGradient>
+ <linearGradient id="plaster" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e6ded0"/><stop offset=".65" stop-color="#c5bbb0"/><stop offset="1" stop-color="#8f8577"/></linearGradient>
+ <linearGradient id="lightglass" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#e5e9d8"/><stop offset="1" stop-color="#a7b3a5"/></linearGradient>
+ <pattern id="wallgrain" width="71" height="43" patternUnits="userSpaceOnUse"><path d="M-5 5Q15 1 36 7t43 1M-10 26q18-4 37 2t46-3M-10 39q19 1 37-3t51 4" stroke="#fff9e8" stroke-opacity=".13" stroke-width=".8" fill="none"/><circle cx="18" cy="12" r="1.1" fill="#806f57" opacity=".14"/><circle cx="53" cy="34" r=".7" fill="#897f70" opacity=".15"/></pattern>
+ <pattern id="brickgrain" width="83" height="46" patternUnits="userSpaceOnUse"><path d="M0 22H83M0 44H83M41 0V22M0 22V44M82 22V44" fill="none" stroke="#9e8f78" stroke-opacity=".4" stroke-width="1"/><path d="M6 4l51 1M12 32l59-1" stroke="#eee3c5" stroke-opacity=".21" stroke-width="1"/></pattern>
+ <symbol id="prep-art" viewBox="0 0 640 480">
+  <title>Иллюстрация подготовленного помещения</title>
+  <rect width="640" height="480" fill="#e3dac6"/>
+  <path d="M0 0L212 32V346L0 475Z" fill="url(#sidewall)"/>
+  <path d="M212 32L640 0V351L212 346Z" fill="url(#warmwall)"/>
+  <path d="M212 32L640 0V351L212 346Z" fill="url(#wallgrain)"/>
+  <path d="M0 475L212 346L640 351V480H0Z" fill="url(#rawfloor)"/>
+  <path d="M212 32V346L0 475" stroke="#8f8270" stroke-opacity=".5" stroke-width="2" fill="none"/>
+  <path d="M279 95L454 81L454 264L279 274Z" fill="#7e8d80" stroke="#deded1" stroke-width="6"/>
+  <path d="M288 103L445 90L445 256L288 264Z" fill="url(#lightglass)" />
+  <path d="M365 96V260M288 186L445 174" stroke="#e4e6d9" stroke-width="6"/>
+  <path d="M268 276L465 265L471 274L269 292Z" fill="#d9d4c3" stroke="#a49b88" stroke-width="1.5"/>
+  <path d="M287 275L426 266L573 480L106 480Z" fill="#fff5c3" opacity=".14"/>
+  <path d="M72 442L216 351L388 360L303 467Z" fill="#b9a77f" stroke="#978767" stroke-width="1.2"/>
+  <path d="M303 467L388 360L615 364L640 438L488 480H303Z" fill="url(#board)"/>
+  <path d="M72 442L303 467M216 351L388 360M388 360L303 467M615 364L640 438" fill="none" stroke="#e2cfa0" stroke-width="5"/>
+  <path d="M166 411L473 422M277 364L421 480" stroke="#9a8660" stroke-width="1" opacity=".6"/>
+  <g transform="translate(40 283)"><path d="M0 80l71-30 47 20-72 35z" fill="#8d7b57"/><path d="M0 71l71-30 47 20-72 35z" fill="#b5a078"/><path d="M0 62l71-30 47 20-72 35z" fill="#c6b28a"/><path d="M0 55l71-30 47 19-72 35z" fill="#d2c19a"/><path d="M0 55v7l46 24v-7z" fill="#aa9570"/><path d="M46 79l72-35v8L46 86z" fill="#9c8965"/></g>
+  <g transform="translate(490 332)"><ellipse cx="46" cy="63" rx="38" ry="12" fill="#706b56" opacity=".4"/><path d="M13 18h59l-4 40Q66 69 44 69Q18 69 17 58Z" fill="#797e6e" stroke="#596250"/><ellipse cx="42" cy="18" rx="29" ry="8" fill="#c4c6a8"/><ellipse cx="41" cy="17" rx="23" ry="5" fill="#7b806b"/><path d="M15 22Q-2 34 8 52" stroke="#484e42" stroke-width="3" fill="none"/></g>
+  <path d="M0 0H212L212 32L0 9Z" fill="#cec5b4"/>
+ </symbol>
+ <symbol id="work-art" viewBox="0 0 640 480">
+  <title>Иллюстрация стены во время черновых работ</title>
+  <rect width="640" height="480" fill="#cfc4af"/>
+  <path d="M0 0L167 43V359L0 480Z" fill="url(#sidewall)"/>
+  <path d="M167 43L640 0V366L167 359Z" fill="#c1b39c"/>
+  <path d="M167 43L640 0V366L167 359Z" fill="url(#brickgrain)"/>
+  <path d="M0 480L167 359L640 366V480Z" fill="url(#rawfloor)"/>
+  <path d="M167 43V359" stroke="#887d68" stroke-width="2" stroke-opacity=".5"/>
+  <path d="M318 32L640 0V354L316 346Q329 327 312 308T317 270T309 218T320 169T313 123T318 81Z" fill="url(#plaster)"/>
+  <path d="M318 32L640 0V354L316 346Q329 327 312 308T317 270T309 218T320 169T313 123T318 81Z" fill="url(#wallgrain)"/>
+  <path d="M337 39Q322 78 340 114Q331 151 343 174L335 208Q344 246 332 282L344 338" fill="none" stroke="#e6d6c1" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M402 49L394 315M480 41L475 319M555 36L553 344" stroke="#eee5d3" stroke-opacity=".34" stroke-width="2"/>
+  <path d="M180 190L293 184L293 343L180 344Z" fill="#bdad94" opacity=".45"/>
+  <path d="M78 371H193L194 382H79Z" fill="#695b4a"/><path d="M94 381V423M177 380V423" stroke="#433f33" stroke-width="6"/>
+  <path d="M145 370L145 236L163 236L163 370" stroke="#635345" stroke-width="5" fill="none"/>
+  <path d="M105 235H202V253H105Z" fill="#c0a57b" stroke="#81725d"/>
+  <path d="M113 241H194" stroke="#ebdab5" stroke-width="2"/>
+  <g transform="translate(475 350)"><path d="M0 47L59 32L111 45L61 65Z" fill="#77715e" opacity=".6"/><path d="M17 0h66l-5 48Q40 64 24 48Z" fill="#c6bfaf" stroke="#8b887c" stroke-width="1.5"/><ellipse cx="51" cy="0" rx="34" ry="10" fill="#8b8779"/><ellipse cx="50" cy="-1" rx="28" ry="6" fill="#d5cdba"/><path d="M21 7Q5 21 24 42M82 7q16 12-4 35" stroke="#626254" stroke-width="2" fill="none"/></g>
+  <path d="M313 359l327 8" stroke="#e5dcc5" stroke-opacity=".5" stroke-width="2"/>
+ </symbol>
+ <symbol id="new-art" viewBox="0 0 640 480">
+  <title>Иллюстрация свежего отчёта о выравнивании стен</title>
+  <rect width="640" height="480" fill="#ded6c6"/>
+  <path d="M0 0L182 42V354L0 480Z" fill="#b3a898"/>
+  <path d="M182 42L640 0V355L182 354Z" fill="url(#plaster)"/>
+  <path d="M182 42L640 0V355L182 354Z" fill="url(#wallgrain)"/>
+  <path d="M0 480L182 354L640 355V480Z" fill="url(#rawfloor)"/>
+  <path d="M182 42V354" stroke="#928a7a" stroke-width="2" stroke-opacity=".45"/>
+  <path d="M182 42L640 0" stroke="#f3e8cd" stroke-width="2" opacity=".4"/>
+  <path d="M434 37L612 20V275L434 291Z" fill="#958b78" stroke="#ded4bb" stroke-width="6"/>
+  <path d="M445 47L602 33V265L445 279Z" fill="url(#lightglass)"/>
+  <path d="M524 40V274M445 157L602 141" stroke="#e9e9d8" stroke-width="6"/>
+  <path d="M430 287L615 272L621 280L431 305Z" fill="#dbd0b4" stroke="#a79a83" stroke-width="1.5"/>
+  <path d="M461 285L605 274L640 372V480H349Z" fill="#fff6d5" opacity=".17"/>
+  <path d="M228 82L231 324M288 74L292 326M368 64L366 331" stroke="#fff9e9" stroke-width="1.6" opacity=".37"/>
+  <path d="M301 355L292 142h15l14 213z" fill="#6d7565" stroke="#4d5548" stroke-width="1"/>
+  <path d="M296 154L307 154M297 181L309 181M299 214L311 214M300 246L313 246M303 279L316 279" stroke="#c3c9b4" stroke-width="1.3"/>
+  <path d="M114 418L218 361L278 375L178 438Z" fill="#b6a787" stroke="#8b7b63" stroke-width="1"/>
+  <path d="M114 418l64 20 100-63v10l-100 63-64-21Z" fill="#948364"/>
+  <path d="M137 416L216 374L238 380L158 423Z" fill="#b3bbae"/>
+  <path d="M158 403L225 367" stroke="#797260" stroke-width="4" stroke-linecap="round"/>
+  <path d="M163 417l14 4 22-12-14-3z" fill="#ece3c8" opacity=".82"/>
+  <g transform="translate(490 383)"><path d="M0 0l82-2 8 40-82 7z" fill="#b8aa8a"/><path d="M6 5l77-1 5 31-77 6z" fill="#c5b794"/><path d="M11 12l60-1M13 18l60-1M14 24l59-1M16 30l59-1" stroke="#9f906f" stroke-width="1"/></g>
+ </symbol>
+</defs>
+</svg>
+<main class="frame">
+ <header class="topbar">
+  <div class="top-label"><span class="mark" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><path d="M3 15V3h12M6 15V6h9M9 15V9h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/></svg></span>Хроника ремонта</div>
+  <div class="top-demo">Независимый демо-концепт<span>Вымышленный объект</span></div>
+ </header>
+ <section class="hero" aria-labelledby="main-title">
+  <div class="hero-main"><p class="overline">Демонстрационный журнал · январь</p><h1 id="main-title">Ремонт.<br>Ход работ.</h1><p class="description">Единая шкала этапов, подтверждённые обновления и архив отчётов. Понять, что происходит сейчас, можно без поисков по переписке.</p></div>
+  <section class="current" id="current" data-mode="before" aria-live="polite">
+   <div class="current-header"><span>Главный текущий этап</span><span class="stage-num">02 / 04</span></div>
+   <h2>Черновые<br>работы</h2>
+   <div class="current-tag" id="current-tag">В работе · ждём отчёт</div>
+   <div class="last-status"><small>Последний подтверждённый статус</small><strong id="last-text">Подготовка завершена, черновые работы начаты</strong><span class="last-time" id="last-time">10 января · 16:40 · Прораб</span></div>
+  </section>
+ </section>
+ <section class="roadmap" aria-labelledby="roadmap-title">
+  <div class="roadmap-head"><h2 id="roadmap-title">График этапов</h2><small>4 условных этапа</small></div>
+  <ol class="steps" aria-label="Последовательность работ">
+   <li class="step done"><span class="point" aria-hidden="true">01</span><div><span class="step-label">Подготовка</span><span class="step-state">Завершена</span></div></li>
+   <li id="active-step" class="step current-step" data-state="waiting" aria-current="step"><span class="point" aria-hidden="true">02</span><div><span class="step-label">Черновые работы</span><span class="step-state" id="step-state" aria-live="polite">В работе · ждём отчёт</span></div></li>
+   <li class="step"><span class="point" aria-hidden="true">03</span><div><span class="step-label">Чистовая отделка</span><span class="step-state">Не начата</span></div></li>
+   <li class="step"><span class="point" aria-hidden="true">04</span><div><span class="step-label">Финальная проверка</span><span class="step-state">Не начата</span></div></li>
+  </ol>
+  <div class="demo-switch"><span class="label">Показать обновление отчёта</span><div class="controls" role="group" aria-label="Сценарий обновления отчёта"><button id="before" type="button" aria-pressed="true">До отчёта</button><button id="after" type="button" aria-pressed="false">После отчёта</button></div></div>
+ </section>
+ <div class="workspace">
+  <div class="left">
+   <section class="reports" aria-labelledby="reports-title">
+    <header class="section-head"><h2 id="reports-title">Фотоотчёты</h2><small id="count-reports" aria-live="polite">2 примера</small></header>
+    <div id="report-grid" class="report-grid" data-mode="before" aria-live="polite">
+     <article id="new-report" class="report" data-new="true" hidden>
+      <figure class="report-visual"><svg viewBox="0 0 640 480" role="img" aria-label="Иллюстрация выровненной стены после работ"><use href="#new-art" width="640" height="480"/></svg><figcaption>Условная иллюстрация</figcaption></figure>
+      <div class="report-date">12 января · 15:10</div><h3>Выравнивание стен</h3><p>Обновление отчёта подтверждено прорабом. Этап продолжается.</p>
+     </article>
+     <article class="report">
+      <figure class="report-visual"><svg viewBox="0 0 640 480" role="img" aria-label="Иллюстрация черновых работ у стены"><use href="#work-art" width="640" height="480"/></svg><figcaption>Условная иллюстрация</figcaption></figure>
+      <div class="report-date">10 января · 16:40</div><h3>Начало черновых работ</h3><p>Подготовлены поверхности, идёт выравнивание.</p>
+     </article>
+     <article class="report">
+      <figure class="report-visual"><svg viewBox="0 0 640 480" role="img" aria-label="Иллюстрация подготовленного помещения"><use href="#prep-art" width="640" height="480"/></svg><figcaption>Условная иллюстрация</figcaption></figure>
+      <div class="report-date">9 января · 11:20</div><h3>Подготовка помещения</h3><p>Рабочие зоны готовы, уложена защитная подложка.</p>
+     </article>
+    </div>
+    <p class="report-note">В демонстрации нет фотографий реальных квартир или материалов заказчика.</p>
+   </section>
+   <section class="events" aria-labelledby="events-title">
+    <header class="section-head"><h2 id="events-title">История обновлений</h2><small>Условные события</small></header>
+    <ol class="events-list" aria-live="polite">
+     <li id="new-event" data-new="true" hidden><span class="dot latest" aria-hidden="true"></span><div><b class="ev-title">Фотоотчёт черновых работ подтверждён</b><span class="ev-meta">12 января · 15:10 · Прораб · этап в работе</span></div></li>
+     <li><span class="dot latest" id="old-point" aria-hidden="true"></span><div><b class="ev-title">Черновые работы начаты</b><span class="ev-meta">10 января · 16:40 · Прораб</span></div></li>
+     <li><span class="dot" aria-hidden="true"></span><div><b class="ev-title">Завершена подготовка помещения</b><span class="ev-meta">9 января · 11:20 · Прораб</span></div></li>
+    </ol>
+   </section>
+  </div>
+  <div class="right">
+   <section class="documents" aria-labelledby="docs-title">
+    <header class="section-head"><h2 id="docs-title">Список документов</h2><small>Только макеты</small></header>
+    <ul class="docs-list">
+     <li><span class="doc-icon" aria-hidden="true"><svg viewBox="0 0 20 22" fill="none"><path d="M4 1.5h8l4 4.5v14H4zM12 1.5V6h4M7 10h6M7 13h6M7 16h6" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="doc-name">Смета работ</span><span class="doc-state">Образец названия</span></li>
+     <li><span class="doc-icon" aria-hidden="true"><svg viewBox="0 0 20 22" fill="none"><path d="M4 1.5h8l4 4.5v14H4zM12 1.5V6h4M7 10h6M7 13h6M7 16h6" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="doc-name">Перечень материалов</span><span class="doc-state">Образец названия</span></li>
+     <li><span class="doc-icon" aria-hidden="true"><svg viewBox="0 0 20 22" fill="none"><path d="M4 1.5h8l4 4.5v14H4zM12 1.5V6h4M7 10h6M7 13h6M7 16h6" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="doc-name">Акт этапа</span><span class="doc-state">Не подготовлен</span></li>
+    </ul>
+   </section>
+   <section class="finance" aria-labelledby="finance-title">
+    <div class="finance-top"><h2 id="finance-title">Состояние платежа</h2><span class="finance-tag">Уточняется</span></div>
+    <p>Менеджер отдельно согласует условия и следующий шаг. Подтверждение фотоотчёта не означает согласие на оплату, приёмку или подписание документов.</p>
+   </section>
+  </div>
+ </div>
+ <footer class="footer"><span>Независимый концепт · для обсуждения интерфейса</span><span>Все данные, материалы и даты вымышлены. Без связи с какой-либо компанией или реальным заказчиком. Нет операций с платежами, юридических документов, отправки данных и внешних подключений.</span></footer>
+</main>
+<script>
+(function(){
+"use strict";
+var byId=function(id){return document.getElementById(id);};
+var mode="before";
+function render(){
+ var after=mode==="after";
+ byId("before").setAttribute("aria-pressed",String(!after));
+ byId("after").setAttribute("aria-pressed",String(after));
+ byId("current").dataset.mode=mode;
+ byId("current-tag").textContent=after?"В работе · отчёт подтверждён":"В работе · ждём отчёт";
+ byId("last-text").textContent=after?"Фотоотчёт черновых работ подтверждён прорабом":"Подготовка завершена, черновые работы начаты";
+ byId("last-time").textContent=after?"12 января · 15:10 · Прораб":"10 января · 16:40 · Прораб";
+ byId("active-step").dataset.state=after?"confirmed":"waiting";
+ byId("step-state").textContent=after?"В работе · отчёт подтверждён":"В работе · ждём отчёт";
+ byId("report-grid").dataset.mode=mode;
+ byId("count-reports").textContent=after?"3 примера":"2 примера";
+ byId("new-report").hidden=!after;
+ byId("new-event").hidden=!after;
+ byId("old-point").classList.toggle("latest",!after);
+}
+byId("before").addEventListener("click",function(){mode="before";render();});
+byId("after").addEventListener("click",function(){mode="after";render();});
+render();
+}());
+</script>
+</body>
+</html>
