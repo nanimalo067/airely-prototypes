@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сервисное обращение — независимое демо</title>
+<meta name="description" content="Демонстрационный интерфейс отслеживания согласованных деталей и следующего шага. Все данные вымышлены.">
+<style>
+:root{
+ --paper:#f6f2e9;--cream:#fcfaf5;--ink:#252722;--muted:#6b6d61;--line:#d9d5c9;
+ --wood:#c9b297;--deep:#343d34;--green:#374f43;--fog:#e5e9df;--ochre:#6e5338;
+ --radius:22px; color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif;background:
+ radial-gradient(ellipse at 82% 0%,rgba(201,178,151,.37),transparent 36%),
+ var(--paper);min-width:0}
+button{font:inherit}
+button:focus-visible{outline:2px solid #6f5c3d;outline-offset:4px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:24px;
+ max-width:1250px;margin:auto;padding:30px 40px 22px}
+.wordmark{display:flex;align-items:center;gap:12px;font-weight:650;letter-spacing:-.03em}
+.mark{display:grid;place-items:center;width:37px;height:37px;border:1px solid #aaa49a;border-radius:50%;color:var(--green)}
+.mark svg{width:21px;height:21px}
+.tag{font-size:11px;letter-spacing:.13em;text-transform:uppercase;line-height:1.55;color:var(--muted)}
+.top-note{color:var(--muted);max-width:340px;text-align:right;font-size:12px}
+.shell{max-width:1250px;padding:12px 40px 56px;margin:auto}
+.notice{display:flex;gap:9px;align-items:center;color:#5a5345;font-size:12px;padding:9px 13px;border:1px solid #d5ccbd;border-radius:9px;background:#eee7db;margin-bottom:24px}
+.notice svg{flex:0 0 15px}
+.hero{display:grid;grid-template-columns:1.06fr .94fr;gap:40px;align-items:center;margin-bottom:28px;padding:10px 0}
+.eyebrow{display:flex;align-items:center;gap:9px;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:600}
+.eyebrow::before{content:"";height:1px;width:25px;background:#8b8c76}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(38px,5.7vw,72px);line-height:.98;font-weight:610;letter-spacing:-.065em;margin:19px 0 18px;max-width:13ch}
+.hero p{font-size:16px;color:var(--muted);max-width:46ch}
+.wood{position:relative;overflow:hidden;border-radius:var(--radius);height:232px;background:
+  linear-gradient(126deg,rgba(244,228,203,.58),transparent 70%),
+  repeating-linear-gradient(99deg,rgba(64,43,26,.1) 0%,rgba(64,43,26,.025) .36%,transparent .85%,transparent 1.65%),
+  linear-gradient(90deg,#cbb495,#dfc8a9 48%,#bca183);
+ box-shadow:inset 0 0 45px rgba(111,83,52,.13)}
+.wood::before,.wood::after{content:"";position:absolute;pointer-events:none}
+.wood::before{left:60%;top:0;width:1px;height:100%;background:#a98d71;box-shadow:2px 0 0 #f1dfca}
+.wood::after{top:48%;width:100%;height:1px;background:#b29675;box-shadow:0 2px 0 rgba(245,224,193,.8)}
+.wood svg{position:absolute;height:110%;width:auto;right:-11%;top:-5%;opacity:.6}
+.wood-copy{position:absolute;left:23px;bottom:21px;z-index:1;max-width:200px;color:#332d24}
+.wood-copy span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.wood-copy strong{display:block;font-size:19px;line-height:1.2;font-weight:600;letter-spacing:-.035em;margin-top:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);gap:22px}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.next{grid-column:1/-1;background:var(--deep);color:#f8f6ec;padding:30px 34px;
+ display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr);gap:38px;align-items:center;
+ position:relative;isolation:isolate}
+.next::after{content:"";position:absolute;z-index:-1;right:-60px;top:-150px;width:380px;height:380px;border:1px solid rgba(255,255,255,.085);border-radius:50%;box-shadow:0 0 0 34px rgba(255,255,255,.02),0 0 0 70px rgba(255,255,255,.018);pointer-events:none}
+.next .eyebrow{color:#c6cbbb;font-weight:500;letter-spacing:.16em}
+.next .eyebrow::before{background:#a5bca4}
+.next h2{font-size:clamp(29px,4.4vw,47px);letter-spacing:-.055em;font-weight:580;line-height:1.05;margin:17px 0 12px;max-width:15ch}
+.next p{color:#d2d7ca;max-width:45ch;font-size:15px}
+.next-date{padding:0 0 0 27px;border-left:1px solid rgba(225,234,217,.25)}
+.next-date small{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#d0d5c8}
+.next-date strong{display:block;letter-spacing:-.035em;font-weight:550;font-size:clamp(24px,3vw,34px);line-height:1.12;margin:7px 0}
+.next-date span{display:block;color:#cad2c3;font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.065em;line-height:1.1;border-radius:999px;background:#e6eadf;color:#3b4e43;padding:8px 11px}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:#5b7c63}
+.badge.wait{background:#efebe0;color:#705b42}
+.badge.wait::before{background:#977a54}
+.badge.transit{background:#e5ebe3;color:#445b4d}
+.badge.transit::before{background:#4b6c58}
+.next .badge{background:#465b48;color:#e5f1de;margin-bottom:12px}
+.next .badge::before{background:#b4d5a9}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 23px}
+.card-head h2{font-size:25px;line-height:1.15;letter-spacing:-.035em;font-weight:600;margin:5px 0 0}
+.card-head p{font-size:12px;color:var(--muted);margin:7px 0 0}
+.details{padding:27px 28px 20px}
+.detail-list{margin:0;padding:0;list-style:none}
+.part{display:grid;grid-template-columns:43px minmax(0,1fr) auto;gap:14px;align-items:center;padding:17px 0;border-top:1px solid var(--line)}
+.part:last-child{padding-bottom:3px}
+.part-icon{width:43px;height:43px;border:1px solid var(--line);border-radius:12px;background:#f1ece2;color:#645b4e;display:grid;place-items:center}
+.part-icon svg{width:24px;height:24px}
+.part strong{display:block;font-size:15px;font-weight:620;letter-spacing:-.015em}
+.part p{font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px}
+.aside{padding:27px 27px 25px;display:flex;flex-direction:column;gap:16px}
+.aside .card-head{margin-bottom:3px}
+.activity{padding:15px 0 0;border-top:1px solid var(--line)}
+.activity ol{padding:0 0 0 4px;margin:0;list-style:none}
+.activity li{position:relative;padding-left:22px;padding-bottom:19px;margin-left:4px;border-left:1px solid #d5d8ca}
+.activity li::before{content:"";width:7px;height:7px;border-radius:50%;position:absolute;top:7px;left:-4px;background:#78907a;box-shadow:0 0 0 3px var(--cream)}
+.activity li:last-child{padding-bottom:0;border-left-color:transparent}
+.activity .new::before{background:#397051;box-shadow:0 0 0 3px #dce6d6}
+.activity time{font-size:11px;color:var(--muted)}
+.activity strong{display:block;font-size:14px;letter-spacing:-.01em;font-weight:650}
+.activity p{font-size:12px;color:var(--muted);margin-top:3px}
+.role{display:flex;gap:12px;border-top:1px solid var(--line);align-items:center;padding-top:16px;margin-top:auto}
+.role-icon{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:var(--fog);color:var(--green);flex:0 0 37px}
+.role-icon svg{width:19px;height:19px}
+.role small{font-size:11px;color:var(--muted)}
+.role strong{display:block;font-size:13px;font-weight:650}
+.demo-control{grid-column:1/-1;padding:20px 21px;display:flex;align-items:center;justify-content:space-between;gap:20px;
+ border:1px solid #d3ccbe;border-radius:16px;background:#ece5d8}
+.demo-control strong{font-size:14px;letter-spacing:-.01em;font-weight:650}
+.demo-control p{font-size:12px;color:#665f52;margin-top:5px}
+.switch{display:inline-flex;flex:0 0 auto;padding:4px;gap:3px;border:1px solid #cfc6b7;border-radius:11px;background:#e5ddcf}
+.switch button{border:0;border-radius:8px;background:transparent;color:#5c564e;padding:10px 15px;cursor:pointer;font-size:13px;font-weight:620;transition:background .18s,color .18s}
+.switch button[aria-pressed=true]{background:var(--cream);color:var(--ink);box-shadow:0 1px 5px #4c443014}
+.footer{margin-top:30px;border-top:1px solid var(--line);padding-top:17px;display:flex;gap:22px;justify-content:space-between;font-size:12px;color:var(--muted)}
+.footer p{max-width:760px}
+.hidden{display:none!important}
+@media (max-width:820px){
+ .header{padding:25px 24px 12px}.shell{padding:13px 24px 34px}
+ .hero{grid-template-columns:1fr;gap:20px;padding:4px 0 2px}
+ h1{max-width:16ch}.wood{height:150px}.wood-copy{left:19px;bottom:14px}
+ .wood-copy strong{font-size:17px}.grid{grid-template-columns:1fr;gap:15px}
+ .next{gap:20px}.details,.aside{padding:23px 24px}
+}
+@media(max-width:500px){
+ .header{padding:20px 18px 10px;align-items:center}.wordmark{font-size:14px}.mark{width:34px;height:34px}
+ .top-note{display:none}.shell{padding:9px 17px 28px}
+ .notice{font-size:11.5px;line-height:1.4;margin-bottom:16px;align-items:flex-start}.notice svg{margin-top:2px}
+ .hero{gap:15px;margin-bottom:20px}h1{font-size:47px;margin:12px 0 13px}
+ .hero p{font-size:14px;line-height:1.5}.wood{height:116px;border-radius:16px}.wood-copy{left:15px;bottom:12px}
+ .wood-copy strong{font-size:15px}.wood-copy span{font-size:9px}.card{border-radius:18px}
+ .next{grid-template-columns:1fr;padding:24px 21px;gap:18px}
+ .next .badge{margin-bottom:2px}.next h2{font-size:36px;margin:10px 0}
+ .next p{font-size:14px}.next-date{padding:15px 0 0;border:0;border-top:1px solid rgba(225,234,217,.23)}
+ .next-date strong{font-size:26px;margin:5px 0 2px}
+ .details,.aside{padding:21px 17px}.card-head{margin-bottom:16px;align-items:flex-start}
+ .card-head h2{font-size:23px}.part{grid-template-columns:37px minmax(0,1fr);gap:9px;padding:14px 0}
+ .part-icon{width:37px;height:37px;grid-row:span 2;align-self:start}.part strong{font-size:14px}
+ .part p{font-size:12px}.part .badge{grid-column:2;justify-self:start;margin-top:-3px}
+ .demo-control{display:block;padding:17px}.switch{display:flex;margin-top:13px;width:100%}.switch button{flex:1;padding:10px 8px}
+ .footer{display:block;margin-top:23px}.footer span{display:block;margin-top:7px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="header">
+ <div class="wordmark"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5h14v14H5zM5 12h14M12 12v7"/><path d="M8 8h2m4 0h2m-8 7h1m6 0h1" stroke-linecap="round"/></svg></span><div>Сервис<span class="tag" style="display:block">Концепт пространства</span></div></div>
+ <div class="top-note">Независимый дизайн-концепт<br>Не является сервисом мебельной компании</div>
+</header>
+<main class="shell">
+ <div class="notice"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.8" stroke-linecap="round"/></svg><span><b>Демонстрация.</b> Все сведения вымышлены. Здесь нет реальных заявок, документов и подключения к CRM.</span></div>
+ <section class="hero" aria-labelledby="main-title">
+  <div><div class="eyebrow">Сервисное обращение · пример № 024</div><h1 id="main-title">Всё в своём порядке.</h1><p>Один спокойный экран для согласованных деталей, истории и следующего шага по мебельному заказу.</p></div>
+  <div class="wood" aria-hidden="true">
+   <svg viewBox="0 0 400 300" fill="none" stroke="#514535" stroke-width="1.2"><path d="M30 30h300v215H30zM30 91h300M30 156h300M112 30v215M238 30v215"/><path d="M145 58h57m-57 71h57m-57 63h57M46 57h18m-18 71h18m-18 66h18m213-137h18m-18 71h18m-18 66h18" stroke-linecap="round"/><path d="M30 245l-12 25h324l-12-25" stroke-opacity=".6"/></svg>
+   <div class="wood-copy"><span>Материал / форма</span><strong>Внимание к каждой детали.</strong></div>
+  </div>
+ </section>
+ <div class="grid">
+  <section class="card next" id="next-panel" aria-live="polite">
+   <div>
+    <div class="badge" id="overall-status">Часть деталей в работе</div>
+    <div class="eyebrow">Следующий шаг</div>
+    <h2 id="next-title">Согласовать доставку.</h2>
+    <p id="next-description">Фасад уже изготовлен. Менеджер уточняет окно доставки, после чего дата появится здесь.</p>
+   </div>
+   <div class="next-date">
+    <small>Дата доставки фасада</small>
+    <strong id="next-date">Ожидаем подтверждения</strong>
+    <span id="next-note">Время ещё не согласовано</span>
+   </div>
+  </section>
+  <section class="card details" aria-labelledby="details-title">
+   <div class="card-head"><div><div class="eyebrow">Согласованный перечень</div><h2 id="details-title">Три детали</h2><p>Статус каждой позиции отдельно</p></div><span class="tag">03 позиции</span></div>
+   <ul class="detail-list">
+    <li class="part" data-item="hinge">
+     <span class="part-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="8" height="12" rx="1"/><rect x="13" y="6" width="8" height="12" rx="1"/><path d="M11 8h2m-2 8h2M6 9v6m12-6v6"/></svg></span>
+     <div><strong>Петли для дверцы</strong><p>Комплект · 2 шт.</p></div><span class="badge wait">Принято</span>
+    </li>
+    <li class="part" data-item="front">
+     <span class="part-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 6h8v12H8zM15 12h1"/></svg></span>
+     <div><strong>Фасад верхнего модуля</strong><p id="front-description">Изготовление завершено · 1 шт.</p></div><span id="front-status" class="badge">Изготовлено</span>
+    </li>
+    <li class="part" data-item="shelf">
+     <span class="part-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 9l13-4 5 5-13 5-5-6zm0 0v5l5 5 13-5v-4M8 15v4"/></svg></span>
+     <div><strong>Полка в нижний шкаф</strong><p>Готовая деталь передана в доставку · 1 шт.</p></div><span class="badge transit">В доставке</span>
+    </li>
+   </ul>
+  </section>
+  <section class="card aside" aria-labelledby="activity-title">
+   <div class="card-head"><div><div class="eyebrow">Хронология</div><h2 id="activity-title">История</h2><p id="last-update">Последнее обновление: 9 января</p></div></div>
+   <div class="activity" aria-live="polite"><ol>
+    <li class="new hidden" id="new-event"><time>10 января</time><strong>Фасад передан в доставку</strong><p>Окно доставки согласовано на 12 января</p></li>
+    <li><time>9 января</time><strong>Полка передана в доставку</strong><p>Фасад готов после изготовления</p></li>
+    <li><time>7 января</time><strong>Перечень деталей согласован</strong><p>Три позиции приняты в работу</p></li>
+    <li><time>5 января</time><strong>Обращение принято</strong><p>Зарегистрировано службой сервиса</p></li>
+   </ol></div>
+   <div class="role"><span class="role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></span><div><small>За обновления отвечает</small><strong>Менеджер службы сервиса</strong></div></div>
+  </section>
+  <section class="demo-control" aria-label="Демонстрационный сценарий">
+   <div><strong>Как меняется экран после обновления</strong><p>Посмотрите один пример: менеджер подтверждает доставку фасада.</p></div>
+   <div class="switch" aria-label="Выберите состояние">
+    <button type="button" id="state-before" aria-pressed="true" aria-controls="next-panel">Текущий статус</button>
+    <button type="button" id="state-after" aria-pressed="false" aria-controls="next-panel">После обновления</button>
+   </div>
+  </section>
+ </div>
+ <footer class="footer"><p>Независимый концепт клиентского интерфейса. Статусы и даты приведены исключительно для демонстрации. Реальная интеграция, правила доступа и порядок согласования определяются вместе с компанией.</p><span>Демо / без связи с CRM</span></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const el=(id)=>document.getElementById(id);
+let applied=false;
+function render(updated){
+ applied=updated;
+ el("state-before").setAttribute("aria-pressed",String(!updated));
+ el("state-after").setAttribute("aria-pressed",String(updated));
+ el("overall-status").textContent=updated?"Часть деталей в доставке":"Часть деталей в работе";
+ el("next-title").textContent=updated?"Подготовиться к доставке.":"Согласовать доставку.";
+ el("next-description").textContent=updated?"Фасад передан в доставку. Окно согласовано менеджером; петли остаются в работе.":"Фасад уже изготовлен. Менеджер уточняет окно доставки, после чего дата появится здесь.";
+ el("next-date").textContent=updated?"12 января":"Ожидаем подтверждения";
+ el("next-note").textContent=updated?"10:00–14:00 · окно подтверждено":"Время ещё не согласовано";
+ el("front-status").textContent=updated?"В доставке":"Изготовлено";
+ el("front-status").classList.toggle("transit",updated);
+ el("front-description").textContent=updated?"Передано в доставку · 1 шт.":"Изготовление завершено · 1 шт.";
+ el("new-event").classList.toggle("hidden",!updated);
+ el("last-update").textContent=updated?"Последнее обновление: 10 января":"Последнее обновление: 9 января";
+}
+el("state-before").addEventListener("click",()=>render(false));
+el("state-after").addEventListener("click",()=>render(true));
+render(applied);
+})();
+</script>
+</body>
+</html>
