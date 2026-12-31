@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Журнал снабжения · независимый прототип</title>
+<style>
+:root{
+ --ivory:#f6f3eb;--paper:#fcfaf5;--ink:#1e2937;--navy:#172b44;--slate:#5d6874;
+ --muted:#75808a;--line:#dcd9d0;--accent:#bd9b5b;--green:#4c6a51;
+ --serif:Georgia,"Times New Roman",serif;--sans:Arial,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ font-family:var(--sans);font-synthesis:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font-size:15px;line-height:1.55}
+button{color:inherit;font:inherit;cursor:pointer}
+a{color:inherit}
+button:focus-visible{outline:2px solid #c99d45;outline-offset:3px}
+svg{display:block;width:100%;height:auto}
+[hidden]{display:none!important}
+.frame{max-width:1220px;margin:0 auto;padding:29px 42px 38px}
+.masthead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 0 16px;border-bottom:1px solid #c9c8bf}
+.mast-id{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.065em;text-transform:uppercase;line-height:1.15}
+.abstract-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid #8a8e8d}
+.abstract-icon svg{width:19px;height:19px}
+.mast-demo{font-size:11px;text-align:right;font-weight:650;letter-spacing:.055em;text-transform:uppercase;color:#636c70}
+.mast-demo small{display:block;font-size:10px;letter-spacing:0;font-weight:400;text-transform:none;color:#777e79}
+.hero{margin-top:24px;padding:35px 36px 29px;background:var(--navy);color:#f9f7ef;position:relative;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:auto -44px -270px auto;width:650px;height:650px;border:1px solid #e8dfbe1b;border-radius:50%;box-shadow:0 0 0 45px #e8dfbe0b,0 0 0 90px #e8dfbe09;z-index:-1}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#203753,#172b44 55%,#16273d);z-index:-2}
+.hero-upper{display:flex;gap:24px;align-items:stretch;justify-content:space-between}
+.kicker{font-size:10px;line-height:1.3;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#ccb57f;margin:0 0 10px}
+h1{font-family:var(--serif);font-size:clamp(39px,5.25vw,71px);font-weight:400;line-height:.98;letter-spacing:-.05em;margin:0;max-width:680px}
+.hero-note{font-size:13px;color:#d9e3ed;margin:16px 0 0;max-width:570px;line-height:1.55}
+.hero-summary{align-self:flex-end;display:flex;gap:23px;border-left:1px solid #aeb8c73d;padding:7px 0 7px 22px;min-width:195px}
+.summary-stat b{display:block;font-family:var(--serif);font-weight:400;font-variant-numeric:tabular-nums;font-size:40px;line-height:1;color:#f8f6ec}
+.summary-stat span{display:block;font-size:11px;color:#c5cfdb;white-space:nowrap;margin-top:8px}
+.scenario-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #c9d2db32;margin-top:29px;padding-top:18px}
+.scenario-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#d1dce7;font-weight:650}
+.scenario{display:flex;gap:0;backdrop-filter:blur(3px);border:1px solid #d6deed48;padding:3px;background:#10213833;min-width:0}
+.scenario button{border:0;background:transparent;color:#d2dde8;padding:10px 15px;font-size:12px;font-weight:650;min-width:126px}
+.scenario button[aria-pressed=true]{background:#e8dfc7;color:#243347}
+.workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.92fr);gap:23px;margin-top:23px;align-items:start}
+.inventory,.delivery,.receipt-panel,.history{background:var(--paper);border:1px solid var(--line);min-width:0}
+.left-column,.right-column{display:grid;min-width:0;gap:20px;align-self:start}
+.block-header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px 24px 17px;border-bottom:1px solid var(--line)}
+.block-header h2{font-family:var(--serif);font-weight:400;line-height:1.12;letter-spacing:-.032em;font-size:27px;margin:0}
+.block-header small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;text-align:right}
+.rows{display:grid}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) max-content;gap:13px;padding:18px 24px;align-items:center;border-bottom:1px solid var(--line);min-width:0}
+.row:last-child{border-bottom:0}
+.material-visual{display:grid;place-items:center;width:52px;height:54px;background:#eeeae0;border:1px solid #e3dccf}
+.material-visual svg{width:43px;height:43px}
+.material-main{min-width:0}
+.name{font-size:15px;line-height:1.2;font-weight:700;letter-spacing:-.012em}
+.quantity{font-size:12px;color:var(--slate);display:block;margin-top:5px}
+.row-note{font-size:11px;color:#7a817f;display:block;margin-top:5px;line-height:1.35}
+.status{font-size:11px;white-space:nowrap;display:flex;align-items:center;gap:7px;font-weight:700;color:#636972}
+.status::before{content:"";width:8px;height:8px;display:inline-block;border:1.5px solid currentColor;flex:none;border-radius:50%}
+.status[data-state=spec]{color:#826f54}
+.status[data-state=approved]{color:#537856}
+.status[data-state=approved]::before{background:#537856}
+.status[data-state=ordered]{color:#405c83}
+.status[data-state=ordered]::before{background:#aebfd2;border-color:#516e94}
+.status[data-state=arrived]{color:#536f55}
+.status[data-state=arrived]::before{background:#536f55}
+.inventory-foot{background:#f0ede4;padding:11px 24px;font-size:11px;color:#656c72;line-height:1.45;border-top:1px solid var(--line)}
+.delivery-body{display:grid;grid-template-columns:67px minmax(0,1fr);gap:14px;align-items:center;padding:19px 24px 23px}
+.date-ticket{border:1px solid #b9b7ac;text-align:center;padding:7px 3px 8px;line-height:1.0;min-width:0;color:var(--navy)}
+.date-ticket strong{font-family:var(--serif);font-weight:400;font-size:38px;display:block;letter-spacing:-.07em}
+.date-ticket span{font-size:10px;letter-spacing:.035em;text-transform:uppercase}
+.delivery-main strong{display:block;font-size:15px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+.confirmed{display:inline-flex;align-items:center;gap:5px;margin:7px 0 4px;color:#436747;font-weight:700;font-size:11px}
+.confirmed::before{content:"";width:7px;height:7px;border-radius:50%;background:#60845e}
+.delivery-main p{font-size:11px;color:var(--slate);line-height:1.45;margin:4px 0 0}
+.delivery-body .confirmed-time{font-size:12px;font-weight:700;color:var(--ink)}
+.future-note{border-top:1px solid var(--line);padding:11px 24px;font-size:11px;color:#727a7c;line-height:1.5;background:#f8f4ec}
+.receipt-panel{background:#e6e2d9;padding:20px 21px 24px;position:relative;min-width:0}
+.receipt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.receipt-head h2{font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.1;letter-spacing:-.035em;margin:0}
+.receipt-head span{font-size:10px;color:#746b60;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.receipt{position:relative;background:#fffefa;padding:23px 20px 30px;box-shadow:0 4px 16px #2c252515;border-top:4px solid #b0b6b3;overflow:hidden}
+.receipt::after{content:"";position:absolute;bottom:-1px;left:0;width:100%;height:8px;background:conic-gradient(from 135deg at 50% 0%,#e6e2d9 90deg,transparent 0) 0 0/14px 14px repeat-x}
+.receipt::before{content:"ДЕМО";position:absolute;left:50%;top:48%;font-weight:700;font-size:61px;letter-spacing:.12em;color:#d2b88e15;transform:translate(-50%,-50%) rotate(-12deg);pointer-events:none}
+.receipt>*{position:relative}
+.receipt-title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#24344a}
+.receipt-meta{font-size:10px;color:#6b7480;display:block;margin:4px 0 15px}
+.receipt-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;border-top:1px dashed #c9c6bd;padding:11px 0 12px;font-size:12px;line-height:1.35}
+.receipt-line b{display:block;font-size:12px;white-space:normal}
+.receipt-qty{font-size:10px;color:#77808a;display:block;margin-top:5px}
+.receipt-amount{font-weight:700;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.receipt-total{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px dashed #c9c6bd;padding:11px 0;color:var(--navy);font-size:11px;font-weight:700}
+.receipt-total strong{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.receipt-disclaimer{font-size:10px;margin-top:6px;line-height:1.4;letter-spacing:.015em;font-weight:600;color:#76756d;border:1px solid #e0dcd2;padding:8px}
+.history .block-header{padding:18px 20px 14px}
+.history h2{font-size:26px}
+.events{list-style:none;padding:17px 20px 19px;margin:0}
+.events li{display:grid;grid-template-columns:45px 11px minmax(0,1fr);align-items:start;gap:10px;position:relative;padding:0 0 17px}
+.events li:last-child{padding-bottom:0}
+.events li:not(:last-child)::after{content:"";position:absolute;left:60px;top:15px;bottom:2px;border-left:1px solid #c5cbcb}
+.event-time{color:#797d80;font-size:10px;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.event-time time{display:block;color:var(--slate);font-weight:700}
+.event-point{display:block;position:relative;width:11px;height:11px;border:1px solid #82929a;border-radius:50%;background:var(--paper);margin-top:2px;z-index:1}
+.event-point.latest{background:var(--navy);border-color:var(--navy);box-shadow:0 0 0 3px #162b4412}
+.event-text b{font-size:12px;font-weight:700;line-height:1.2;display:block}
+.event-text span{font-size:11px;display:block;color:#798185;margin-top:4px;line-height:1.4}
+.events li[data-new=true]{animation:fade .2s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.foot{display:flex;justify-content:space-between;gap:18px;margin-top:22px;padding-top:15px;border-top:1px solid #c9c8bf;color:#6b737a;font-size:10px;line-height:1.5}
+.foot span:first-child{font-weight:700;color:#4e5961}.foot span:last-child{text-align:right;max-width:580px}
+@media(min-width:1000px){.hero-upper{min-height:180px}}
+@media(max-width:980px){.frame{padding:25px 24px 34px}.workspace{gap:17px}.left-column,.right-column{gap:16px}.row{padding:15px 19px;grid-template-columns:46px minmax(0,1fr) max-content;gap:10px}.material-visual{width:46px;height:48px}.material-visual svg{width:42px;height:42px}.block-header{padding:19px 19px 16px}}
+@media(max-width:780px){.frame{padding:18px 16px 27px}.hero{padding:28px 22px 21px;margin-top:15px}.hero-upper{display:block}.hero-summary{display:none}.scenario-bar{margin-top:23px;gap:10px}.workspace{grid-template-columns:minmax(0,1fr);margin-top:15px}.row{padding:17px 19px}.foot{flex-direction:column;gap:5px}.foot span:last-child{text-align:left}.receipt-panel{padding:20px 23px 25px}.receipt{padding:24px 25px 30px}.receipt-head h2{font-size:27px}.hero-note{max-width:480px}}
+@media(max-width:440px){.frame{padding:13px 10px 24px}.mast-id{font-size:10px;gap:7px}.mast-demo{font-size:9px;max-width:145px}.mast-demo small{font-size:9px}.abstract-icon{width:27px;height:28px}.abstract-icon svg{width:17px;height:17px}.masthead{padding-bottom:12px}.hero{padding:23px 17px 17px;margin-top:13px}h1{font-size:44px;line-height:.99}.hero-note{font-size:12px;line-height:1.5;margin-top:13px}.scenario-bar{display:block;padding-top:12px;margin-top:18px}.scenario-label{display:block;font-size:10px;margin-bottom:7px}.scenario{width:100%;display:flex}.scenario button{font-size:11px;min-width:0;flex:1;padding:9px 5px;min-height:36px}.workspace{gap:13px;margin-top:13px}.left-column,.right-column{gap:13px}.block-header{padding:15px 15px 12px;gap:6px}.block-header h2{font-size:24px}.block-header small{font-size:9px}.row{padding:14px 13px;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:start}.material-visual{width:42px;height:44px}.material-visual svg{width:38px;height:38px}.name{font-size:13px;line-height:1.2}.quantity{font-size:11px;margin-top:4px}.row-note{font-size:10px;margin-top:4px}.status{white-space:normal;font-size:10px;max-width:90px;line-height:1.2;gap:4px;margin-top:2px}.status::before{width:7px;height:7px}.inventory-foot,.future-note{padding:10px 14px;font-size:10px}.delivery-body{padding:17px 15px;grid-template-columns:59px minmax(0,1fr);gap:12px}.date-ticket strong{font-size:34px}.delivery-main strong{font-size:14px}.receipt-panel{padding:16px 15px 20px}.receipt{padding:21px 18px 29px}.receipt-head h2{font-size:24px}.receipt-head span{font-size:9px}.history .block-header{padding:15px 15px 12px}.events{padding:15px 15px 18px}.foot{font-size:10px;margin-top:15px;padding-top:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="frame">
+ <header class="masthead">
+  <div class="mast-id"><span class="abstract-icon" aria-hidden="true"><svg viewBox="0 0 26 26" fill="none"><path d="M4 20V10l9-5 9 5v10M4 20l9 3 9-3M13 5v18M4 10l9 5 9-5" stroke="#293c53" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Журнал снабжения</div>
+  <div class="mast-demo">Независимый демо-концепт<small>Один вымышленный объект</small></div>
+ </header>
+ <section class="hero" aria-labelledby="main-title">
+  <div class="hero-upper">
+   <div><p class="kicker">Пример · ремонт жилого объекта</p><h1 id="main-title">Материалы<br>под контролем.</h1><p class="hero-note">Что уже согласовано, что заказано и что поступило. График поставок и условные чеки собраны в одном понятном журнале.</p></div>
+   <div class="hero-summary" aria-label="В примере три позиции и одна доставка"><div class="summary-stat"><b>03</b><span>позиции</span></div><div class="summary-stat"><b>01</b><span>доставка</span></div></div>
+  </div>
+  <div class="scenario-bar">
+   <span class="scenario-label">Переключить демонстрацию</span>
+   <div class="scenario" role="group" aria-label="Пример изменения статуса материала">
+    <button id="before" type="button" aria-pressed="true">До обновления</button>
+    <button id="after" type="button" aria-pressed="false">После обновления</button>
+   </div>
+  </div>
+ </section>
+ <div class="workspace">
+  <div class="left-column">
+   <section class="inventory" aria-labelledby="materials-title">
+    <header class="block-header"><h2 id="materials-title">Спецификация</h2><small>3 позиции</small></header>
+    <div class="rows" aria-live="polite">
+     <article class="row">
+      <div class="material-visual" aria-hidden="true"><svg viewBox="0 0 58 58" fill="none"><path d="M8 16l25-9 17 10-25 9z" fill="#d2c8b3" stroke="#a49d8d" stroke-width=".8"/><path d="M8 16v9l17 11v-10z" fill="#b4a691"/><path d="M25 26v10l25-10v-9z" fill="#9a917f"/><path d="M8 30l17 10 25-10v6L25 46 8 36z" fill="#b2a58d" stroke="#9d927d" stroke-width=".8"/><path d="M11 19l21-8M15 22l21-8M19 24l21-8" stroke="#e9dfca" stroke-width="1.2" stroke-linecap="round"/><path d="M25 26l25-9M25 40l25-10" stroke="#eee3cd" stroke-width=".75"/></svg></div>
+      <div class="material-main"><div class="name">Керамогранит</div><span class="quantity">18 м²</span><span class="row-note" id="tile-note">Ожидает согласования · дата поставки не определена</span></div>
+      <span class="status" id="tile-status" data-state="spec">Спецификация</span>
+     </article>
+     <article class="row">
+      <div class="material-visual" aria-hidden="true"><svg viewBox="0 0 58 58" fill="none"><path d="M16 8h26l2 7 3 32-6 4H15l-4-5 3-32z" fill="#c0b39a" stroke="#8f8878" stroke-width=".9"/><path d="M16 8l26 0 2 7H14zM11 46l4 5h26l6-4" fill="#a69b83"/><path d="M19 18h20v19H19z" fill="#e6dec7"/><path d="M19 24h20M22 28h14M22 31h9" stroke="#a79c86" stroke-width="1.1"/><path d="M16 13v32M41 13l1 31" stroke="#e4d8c0" stroke-width="1" opacity=".8"/><path d="M21 39h16" stroke="#7e8ba0" stroke-width="3"/></svg></div>
+      <div class="material-main"><div class="name">Штукатурная смесь</div><span class="quantity">10 мешков × 25 кг</span><span class="row-note">Поставка подтверждена</span></div>
+      <span class="status" data-state="ordered">Заказано</span>
+     </article>
+     <article class="row">
+      <div class="material-visual" aria-hidden="true"><svg viewBox="0 0 58 58" fill="none"><path d="M14 16h30l-2 29c0 3-5.8 6-13 6s-13-3-13-6z" fill="#c1c6c2" stroke="#8e9893" stroke-width=".8"/><ellipse cx="29" cy="16" rx="16" ry="5" fill="#a7b0aa" stroke="#848f88" stroke-width="1"/><ellipse cx="29" cy="15" rx="14" ry="3" fill="#dce0db"/><path d="M15 20h28l-1 20H16z" fill="#dfe4de"/><rect x="17" y="24" width="24" height="14" rx="1" fill="#647b8d"/><path d="M21 28h16M21 32h11" stroke="#e4ecea" stroke-width="1.3" stroke-linecap="round"/><path d="M14 19Q7 24 11 34l5 8M44 19q7 5 3 15l-5 8" stroke="#8a9791" stroke-width="1.3" fill="none"/></svg></div>
+      <div class="material-main"><div class="name">Грунтовка</div><span class="quantity">2 канистры × 10 л</span><span class="row-note">Доставлена на условный объект</span></div>
+      <span class="status" data-state="arrived">Поступило</span>
+     </article>
+    </div>
+    <div class="inventory-foot">Согласование материала не означает оформление заказа или приёмку.</div>
+   </section>
+   <section class="delivery" aria-labelledby="delivery-title">
+    <header class="block-header"><h2 id="delivery-title">Ближайшая доставка</h2><small>Окно подтверждено</small></header>
+    <div class="delivery-body">
+     <div class="date-ticket" aria-label="12 января"><strong>12</strong><span>января</span></div>
+     <div class="delivery-main"><strong>Штукатурная смесь · 10 мешков</strong><span class="confirmed">Окно подтверждено: 10:00–13:00</span><p>Ответственный за координацию: <b>прораб</b>. Это не подтверждение получения.</p></div>
+    </div>
+    <div class="future-note">Дата поставки керамогранита пока не согласована.</div>
+   </section>
+  </div>
+  <div class="right-column">
+   <section class="receipt-panel" aria-labelledby="receipt-heading">
+    <header class="receipt-head"><h2 id="receipt-heading">Документы</h2><span>Иллюстрация · 01</span></header>
+    <div class="receipt" aria-label="Условный пример чека, не являющийся документом">
+     <div class="receipt-title">Макет чека · грунтовка</div><span class="receipt-meta">11 января · условная запись</span>
+     <div class="receipt-line"><div><b>Грунтовка, 10 л</b><span class="receipt-qty">2 канистры × 1 250 ₽</span></div><span class="receipt-amount">2 500 ₽</span></div>
+     <div class="receipt-total"><span>Сумма в макете</span><strong>2 500 ₽</strong></div>
+     <div class="receipt-disclaimer">Демонстрационные суммы. Не кассовый чек, не подтверждение оплаты и не настоящий документ.</div>
+    </div>
+   </section>
+   <section class="history" aria-labelledby="history-title">
+    <header class="block-header"><h2 id="history-title">Лента событий</h2><small>История демо</small></header>
+    <ol class="events" aria-live="polite">
+     <li id="update-event" data-new="true" hidden>
+      <div class="event-time">11 янв.<time>14:35</time></div><span class="event-point latest" aria-hidden="true"></span>
+      <div class="event-text"><b>Керамогранит согласован</b><span>Условная спецификация обновлена. Дата поставки ещё неизвестна.</span></div>
+     </li>
+     <li>
+      <div class="event-time">11 янв.<time>12:20</time></div><span class="event-point latest" id="previous-point" aria-hidden="true"></span>
+      <div class="event-text"><b>Окно доставки подтверждено</b><span>Штукатурная смесь, 12 января, 10:00–13:00. Роль: прораб.</span></div>
+     </li>
+     <li>
+      <div class="event-time">11 янв.<time>09:10</time></div><span class="event-point" aria-hidden="true"></span>
+      <div class="event-text"><b>Грунтовка отмечена как поступившая</b><span>В пример добавлен макет чека.</span></div>
+     </li>
+    </ol>
+   </section>
+  </div>
+ </div>
+ <footer class="foot"><span>Независимый демонстрационный интерфейс</span><span>Вымышленные данные, даты, суммы и события. Без связи с какой-либо компанией, реальными объектами, заказами, платежами, приёмкой и внешними системами.</span></footer>
+</main>
+<script>
+(function(){
+"use strict";
+var byId=function(id){return document.getElementById(id);};
+var mode="before";
+function render(){
+ var after=mode==="after";
+ byId("before").setAttribute("aria-pressed",String(!after));
+ byId("after").setAttribute("aria-pressed",String(after));
+ byId("tile-status").dataset.state=after?"approved":"spec";
+ byId("tile-status").textContent=after?"Согласовано":"Спецификация";
+ byId("tile-note").textContent=after?"Согласовано · дата поставки пока неизвестна":"Ожидает согласования · дата поставки не определена";
+ byId("update-event").hidden=!after;
+ byId("previous-point").classList.toggle("latest",!after);
+}
+byId("before").addEventListener("click",function(){mode="before";render();});
+byId("after").addEventListener("click",function(){mode="after";render();});
+render();
+}());
+</script>
+</body>
+</html>
